@@ -207,15 +207,17 @@ final class KeysContent: PanelContent {
     static let editRows: [Row] = [
         Row(keys: ["←", "→"], mouse: nil, text: "Previous / next photo"),
         Row(keys: ["Esc"], mouse: nil, text: "Back to sorting"),
+        Row(keys: ["K", "L"], mouse: nil, text: "Shadows − / +"),
+        Row(keys: ["I", "O"], mouse: nil, text: "Highlights − / +"),
+        Row(keys: ["P"], mouse: nil, text: "Export edited JPG"),
         Row(keys: ["\\"], mouse: nil, text: "Before / after"),
-        Row(keys: ["O"], mouse: nil, text: "Show mask in red"),
+        Row(keys: ["M"], mouse: nil, text: "Show mask in red"),
         Row(keys: ["⌫"], mouse: nil, text: "Delete selected mask"),
         Row(keys: ["C"], mouse: nil, text: "Crop & straighten"),
         Row(keys: ["[", "]"], mouse: nil, text: "Brush smaller / bigger"),
         Row(keys: ["⌥"], mouse: nil, text: "Hold while painting = erase"),
         Row(keys: ["Z"], mouse: nil, text: "Undo edit (⇧⌘Z redo)"),
         Row(keys: ["⌘C", "⌘V"], mouse: nil, text: "Copy / paste edits"),
-        Row(keys: ["⌘E"], mouse: nil, text: "Save edited JPG now"),
         Row(keys: ["H"], mouse: nil, text: "Switch HDR / SDR"),
         Row(keys: ["0", "1"], mouse: nil, text: "Fit / 100%"),
         Row(keys: [], mouse: "Double-click", text: "Slider back to 0"),
@@ -224,6 +226,8 @@ final class KeysContent: PanelContent {
 
     static let sortRows: [Row] = [
         Row(keys: ["↩"], mouse: nil, text: "Edit this photo"),
+        Row(keys: ["K", "L", "I", "O"], mouse: nil, text: "Quick shadows / highlights"),
+        Row(keys: ["C"], mouse: nil, text: "Crop"),
         Row(keys: ["Space", "→"], mouse: nil, text: "Skip"),
         Row(keys: ["←"], mouse: nil, text: "Back"),
         Row(keys: ["Z"], mouse: nil, text: "Undo last move"),
