@@ -93,6 +93,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
         "q": 12, "w": 13, "e": 14, "r": 15, "a": 0, "s": 1, "d": 2, "f": 3,
         "z": 6, "h": 4, "0": 29, "1": 18, " ": 49, ">": 124, "<": 123, "=": 24, "-": 27,
         "!": 36, "~": 53, "\\": 42, "o": 31, "#": 51,
+        "k": 40, "l": 37, "i": 34, "p": 35, "c": 8, "m": 46,
     ]
 
     private var filterTitles: [String] {
@@ -687,12 +688,25 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
             } else if window.styleMask.contains(.fullScreen) {
                 window.toggleFullScreen(nil)
             }
-        case 31:
+        case 46:
             if appMode == .edit, !isRepeat { setOverlay(!showOverlay) }
+        case 40:
+            nudge(.shadows, -5, isRepeat: isRepeat)
+        case 37:
+            nudge(.shadows, 5, isRepeat: isRepeat)
+        case 34:
+            nudge(.highlights, -5, isRepeat: isRepeat)
+        case 31:
+            nudge(.highlights, 5, isRepeat: isRepeat)
+        case 35:
+            if !isRepeat { exportCurrent(nil) }
         case 51, 117:
             if appMode == .edit, !isRepeat, let id = selectedMask { deleteMask(id) }
         case 8:
-            if appMode == .edit, !isRepeat { setCropTool(!cropTool) }
+            if !isRepeat, sorter?.current != nil {
+                if appMode == .sort { setAppMode(.edit) }
+                setCropTool(!cropTool)
+            }
         case 33:
             if appMode == .edit { setBrushRadius(brushRadiusPx / 1.2) }
         case 30:
@@ -848,6 +862,23 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
         for (p, row) in globalSliders { row.value = edit.global[p] }
     }
 
+    private var nudgeSave: DispatchWorkItem?
+
+    private func nudge(_ p: Param, _ delta: Double, isRepeat: Bool) {
+        guard sorter?.current != nil else { return }
+        if appMode == .sort { setAppMode(.edit) }
+        if !isRepeat { beginChange() }
+        let v = min(max(edit.global[p] + delta, p.range.lowerBound), p.range.upperBound)
+        edit.global[p] = v
+        globalSliders[p]?.value = v
+        editChanged()
+        toast.show("\(p.title) \(p.format(v))", dot: nil)
+        nudgeSave?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.saveEdit() }
+        nudgeSave = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: work)
+    }
+
     private func globalSlider(_ p: Param, _ v: Double, _ phase: Phase) {
         guard sorter?.current != nil else { return }
         switch phase {
@@ -961,7 +992,7 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
             let invert = ToggleRow(title: "Invert (everything else)", isOn: layer.invert)
             invert.onChange = { [weak self] on in self?.mutateMask(id, rebuild: true) { $0.invert = on } }
             rows.append(invert)
-            let show = ToggleRow(title: "Show mask in red", isOn: showOverlay, hint: "O")
+            let show = ToggleRow(title: "Show mask in red", isOn: showOverlay, hint: "M")
             show.onChange = { [weak self] on in self?.setOverlay(on) }
             rows.append(show)
             switch layer.kind {
